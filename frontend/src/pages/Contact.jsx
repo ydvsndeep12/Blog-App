@@ -5,8 +5,8 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 const contactInfo = [
-  { icon: <FaPhone className="text-indigo-500" />, text: "+91 9876543210" },
-  { icon: <FaEnvelope className="text-indigo-500" />, text: "help@learncoding.com" },
+  { icon: <FaPhone className="text-indigo-500" />, text: "+91 9315717382" },
+  { icon: <FaEnvelope className="text-indigo-500" />, text: "yadavsandeep1268@gmail.com" },
   { icon: <FaMapMarkerAlt className="text-indigo-500" />, text: "Delhi, NCR, India" },
 ];
 

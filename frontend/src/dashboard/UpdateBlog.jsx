@@ -3,10 +3,12 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 import API_BASE from "../config";
+import { useAuth } from "../context/AuthProvider";
 
 function UpdateBlog() {
   const navigateTo = useNavigate();
   const { id } = useParams();
+  const { fetchBlogs } = useAuth();
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
@@ -73,6 +75,7 @@ function UpdateBlog() {
       );
       console.log(data);
       toast.success(data.message || "Blog updated successfully");
+      await fetchBlogs();
       navigateTo("/");
     } catch (error) {
       console.log(error);

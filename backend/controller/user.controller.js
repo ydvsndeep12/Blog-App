@@ -124,8 +124,18 @@ export const logout = (req, res) => {
 };
 
 export const getMyProfile = async (req, res) => {
-  const user = await req.user;
-  res.status(200).json({ user });
+  const user = req.user;
+  res.status(200).json({
+    user: {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      education: user.education,
+      role: user.role,
+      photo: user.photo,
+    },
+  });
 };
 
 export const getAdmins = async (req, res) => {

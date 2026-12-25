@@ -26,7 +26,7 @@ function About() {
           )}
           <div>
             <h2 className="text-2xl font-bold text-gray-800">
-              {profile?.user?.name || "Akhil K"}
+              {"Sandeep Yadav"}
             </h2>
             <p className="text-indigo-600 font-medium mt-1">Full Stack Developer</p>
             <p className="text-gray-500 text-sm mt-2">
@@ -77,7 +77,7 @@ function About() {
           <p className="text-gray-600 text-sm leading-relaxed">
             Beyond professional achievements, a big fan of cricket and holds immense admiration
             for <strong className="text-indigo-700">King Kohli</strong>. Biggest inspiration is
-            twin brother <strong className="text-indigo-700">Ankush</strong> — a steadfast friend
+            twin brother <strong className="text-indigo-700">Deepak</strong> — a steadfast friend
             and constant motivator to strive for excellence.
           </p>
         </div>

@@ -6,19 +6,17 @@ import MyBlogs from "../dashboard/MyBlogs";
 import CreateBlog from "../dashboard/CreateBlog";
 import UpdateBlog from "../dashboard/UpdateBlog";
 import { Navigate } from "react-router-dom";
-function Dashboard() {
-  const { profile, isAuthenticated } = useAuth();
-  const [component, setComponent] = useState("My Blogs");
-  console.log(profile);
-  console.log(isAuthenticated);
 
-  if (!isAuthenticated) {
-    return <Navigate to={"/"} />;
-  }
+function Dashboard() {
+  const { isAuthenticated } = useAuth();
+  const [component, setComponent] = useState("My Blogs");
+
+  if (!isAuthenticated) return <Navigate to="/" />;
+
   return (
-    <div>
-      <div>
-        <Sidebar component={component} setComponent={setComponent} />
+    <div className="flex min-h-screen bg-gray-50">
+      <Sidebar setComponent={setComponent} />
+      <div className="flex-1 ml-64">
         {component === "My Profile" ? (
           <MyProfile />
         ) : component === "Create Blog" ? (

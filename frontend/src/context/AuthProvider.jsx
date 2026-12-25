@@ -9,39 +9,33 @@ export const AuthProvider = ({ children }) => {
   const [profile, setProfile] = useState();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        // token should be let type variable because its value will change in every login. (in backend also)
-        let token = localStorage.getItem("jwt"); // Retrieve the token directly from the localStorage (Go to login.jsx)
-        console.log(token);
-        if (token) {
-          const { data } = await axios.get(
-            `${API_BASE}/api/users/my-profile`,
-            {
-              withCredentials: true,
-              headers: {
-                "Content-Type": "application/json",
-              },
-            }
-          );
-          console.log("user profile",data.user);
-          setProfile(data.user);
-          setIsAuthenticated(true);
-        }
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    const fetchBlogs = async () => {
+  const fetchBlogs = async () => {
       try {
         const { data } = await axios.get(
           `${API_BASE}/api/blogs/all-blogs`,
           { withCredentials: true }
         );
-        console.log(data);
         setBlogs(data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        let token = localStorage.getItem("jwt");
+        if (token) {
+          const { data } = await axios.get(
+            `${API_BASE}/api/users/my-profile`,
+            {
+              withCredentials: true,
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+          setProfile(data);
+          setIsAuthenticated(true);
+        }
       } catch (error) {
         console.log(error);
       }
@@ -55,6 +49,8 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         blogs,
+        setBlogs,
+        fetchBlogs,
         profile,
         setProfile,
         isAuthenticated,

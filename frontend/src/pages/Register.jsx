@@ -32,6 +32,10 @@ function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (!name || !email || !phone || !password || !role || !education || !photo) {
+      toast.error("Please fill all required fields including photo");
+      return;
+    }
     const formData = new FormData();
     formData.append("name", name);
     formData.append("email", email);
@@ -46,13 +50,10 @@ function Register() {
         formData,
         {
           withCredentials: true,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+          headers: { "Content-Type": "multipart/form-data" },
         }
       );
-      console.log(data);
-      localStorage.setItem("jwt", data.token); // storing token in localStorage so that if user refreshed the page it will not redirect again in login
+      localStorage.setItem("jwt", data.token);
       toast.success(data.message || "User registered successfully");
       setProfile(data);
       setIsAuthenticated(true);
@@ -66,10 +67,7 @@ function Register() {
       setPhotoPreview("");
       navigateTo("/");
     } catch (error) {
-      console.log(error);
-      // toast.error(
-      //   error.response.data.message || "Please fill the required fields"
-      // );
+      toast.error(error.response?.data?.message || "Registration failed");
     }
   };
 

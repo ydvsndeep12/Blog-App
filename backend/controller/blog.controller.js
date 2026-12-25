@@ -1,99 +1,136 @@
-import mongoose, { mongo } from "mongoose";
-import { Blog } from "../models/blog.model.js";
+import mongoose from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
-export const createBlog = async (req, res) => {
+import { Blog } from "../models/blog.model.js";
+
+const allowedFormats = ["image/jpeg", "image/png", "image/webp"];
+
+// Wraps each controller so errors don't crash the request
+const handle = (fn) => async (req, res) => {
   try {
-    if (!req.files || Object.keys(req.files).length === 0) {
-      return res.status(400).json({ message: "Blog Image is required" });
-    }
-    const { blogImage } = req.files;
-    const allowedFormats = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowedFormats.includes(blogImage.mimetype)) {
-      return res.status(400).json({
-        message: "Invalid photo format. Only jpg and png are allowed",
-      });
-    }
-    const { title, category, about } = req.body;
-    if (!title || !category || !about) {
-      return res
-        .status(400)
-        .json({ message: "title, category & about are required fields" });
-    }
-    const adminName = req?.user?.name;
-    const adminPhoto = req?.user?.photo?.url;
-    const createdBy = req?.user?._id;
-
-    const cloudinaryResponse = await cloudinary.uploader.upload(
-      blogImage.tempFilePath
-    );
-    if (!cloudinaryResponse || cloudinaryResponse.error) {
-      console.log(cloudinaryResponse.error);
-    }
-    const blogData = {
-      title,
-      about,
-      category,
-      adminName,
-      adminPhoto,
-      createdBy,
-      blogImage: {
-        public_id: cloudinaryResponse.public_id,
-        url: cloudinaryResponse.url,
-      },
-    };
-    const blog = await Blog.create(blogData);
-
-    res.status(201).json({
-      message: "Blog created successfully",
-      blog,
-    });
+    await fn(req, res);
   } catch (error) {
     console.log(error);
-    return res.status(500).json({ error: "Internal Server error" });
+    res.status(500).json({ message: "Internal Server error" });
   }
 };
 
-export const deleteBlog = async (req, res) => {
-  const { id } = req.params;
-  const blog = await Blog.findById(id);
-  if (!blog) {
-    return res.status(404).json({ message: "Blog not found" });
+const uploadImage = async (file) => {
+  const result = await cloudinary.uploader.upload(file.tempFilePath);
+  return { public_id: result.public_id, url: result.secure_url };
+};
+
+const removeImage = async (publicId) => {
+  if (!publicId) return;
+  await cloudinary.uploader.destroy(publicId).catch((err) => console.log(err));
+};
+
+export const createBlog = handle(async (req, res) => {
+  const blogImage = req.files?.blogImage;
+  if (!blogImage) {
+    return res.status(400).json({ message: "Blog Image is required" });
   }
-  await blog.deleteOne();
-  res.status(200).json({ message: "Blog deleted successfully" });
-};
+  if (!allowedFormats.includes(blogImage.mimetype)) {
+    return res.status(400).json({ message: "Only jpg, png and webp are allowed" });
+  }
 
-export const getAllBlogs = async (req, res) => {
-  const allBlogs = await Blog.find();
-  res.status(200).json(allBlogs);
-};
+  const { title, category, about } = req.body;
+  if (!title || !category || !about) {
+    return res.status(400).json({ message: "title, category & about are required fields" });
+  }
 
-export const getSingleBlogs = async (req, res) => {
+  const blog = await Blog.create({
+    title,
+    category,
+    about,
+    adminName: req.user?.name,
+    adminPhoto: req.user?.photo?.url,
+    createdBy: req.user?._id,
+    blogImage: await uploadImage(blogImage),
+  });
+
+  res.status(201).json({ message: "Blog created successfully", blog });
+});
+
+export const deleteBlog = handle(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({ message: "Invalid Blog id" });
   }
+
+  const blog = await Blog.findById(id);
+  if (!blog) {
+    return res.status(404).json({ message: "Blog not found" });
+  }
+
+  await blog.deleteOne();
+  await removeImage(blog.blogImage?.public_id);
+  res.status(200).json({ message: "Blog deleted successfully" });
+});
+
+export const getAllBlogs = handle(async (req, res) => {
+  const allBlogs = await Blog.find();
+  res.status(200).json(allBlogs);
+});
+
+export const getSingleBlogs = handle(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid Blog id" });
+  }
+
   const blog = await Blog.findById(id);
   if (!blog) {
     return res.status(404).json({ message: "Blog not found" });
   }
   res.status(200).json(blog);
-};
+});
 
-export const getMyBlogs = async (req, res) => {
-  const createdBy = req.user._id;
-  const myBlogs = await Blog.find({ createdBy });
+export const getMyBlogs = handle(async (req, res) => {
+  const myBlogs = await Blog.find({ createdBy: req.user._id });
   res.status(200).json(myBlogs);
-};
+});
 
-export const updateBlog = async (req, res) => {
+export const updateBlog = handle(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({ message: "Invalid Blog id" });
   }
-  const updatedBlog = await Blog.findByIdAndUpdate(id, req.body, { new: true });
-  if (!updatedBlog) {
+
+  const blog = await Blog.findById(id);
+  if (!blog) {
     return res.status(404).json({ message: "Blog not found" });
   }
-  res.status(200).json(updatedBlog);
-};
+
+  // Only fields with a value are changed
+  const updates = {};
+  for (const field of ["title", "category", "about"]) {
+    const value = req.body?.[field];
+    if (typeof value === "string" && value.trim() !== "") {
+      updates[field] = value;
+    }
+  }
+
+  const blogImage = req.files?.blogImage;
+  if (blogImage) {
+    if (!allowedFormats.includes(blogImage.mimetype)) {
+      return res.status(400).json({ message: "Only jpg, png and webp are allowed" });
+    }
+    updates.blogImage = await uploadImage(blogImage);
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return res.status(400).json({ message: "Nothing to update" });
+  }
+
+  const updatedBlog = await Blog.findByIdAndUpdate(
+    id,
+    { $set: updates },
+    { new: true, runValidators: true }
+  );
+
+  if (updates.blogImage) {
+    await removeImage(blog.blogImage?.public_id);
+  }
+
+  res.status(200).json({ message: "Blog updated successfully", blog: updatedBlog });
+});

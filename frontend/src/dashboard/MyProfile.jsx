@@ -3,38 +3,47 @@ import { useAuth } from "../context/AuthProvider";
 
 function MyProfile() {
   const { profile } = useAuth();
-  console.log("user profile on profile page",profile?.user);
+  const user = profile?.user;
+
+  const infoRows = [
+    { icon: "✉️", value: user?.email },
+    { icon: "📞", value: user?.phone },
+    { icon: "🎓", value: user?.education },
+  ];
+
   return (
-    <div>
-      <div className="flex justify-center items-center min-h-screen bg-gray-100">
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg w-full">
-          <div className="relative">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="bg-white rounded-3xl shadow-lg overflow-hidden w-full max-w-sm">
+        {/* Cover */}
+        <div className="h-28 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500" />
+
+        {/* Avatar */}
+        <div className="flex flex-col items-center -mt-12 px-6 pb-8">
+          {user?.photo?.url ? (
             <img
-              src={profile?.user?.photo?.url}
-              alt="avatar"
-              className="w-full h-48 object-cover"
+              src={user.photo.url}
+              alt={user.name}
+              className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
             />
-            <div className="absolute inset-x-0 bottom-0 transform translate-y-1/2">
-              <img
-                src={profile?.user?.photo?.url}
-                alt="avatar"
-                className="w-24 h-24 rounded-full mx-auto border-4 border-gray-700"
-              />
+          ) : (
+            <div className="w-24 h-24 rounded-full border-4 border-white shadow-md bg-indigo-200 flex items-center justify-center text-3xl font-bold text-indigo-600">
+              {user?.name?.charAt(0).toUpperCase()}
             </div>
-          </div>
-          <div className="px-6 py-8 mt-2">
-            <h2 className="text-center text-2xl font-semibold text-gray-800">
-              {profile?.user?.name}
-            </h2>
-            <p className="text-center text-gray-600 mt-2">
-              {profile?.user?.email}
-            </p>
-            <p className="text-center text-gray-600 mt-2">
-              {profile?.user?.phone}
-            </p>
-            <p className="text-center text-gray-600 mt-2">
-              {profile?.user?.role}
-            </p>
+          )}
+
+          <h2 className="mt-4 text-xl font-bold text-gray-800">{user?.name}</h2>
+          <span className="text-xs font-semibold capitalize bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full mt-1">
+            {user?.role}
+          </span>
+
+          {/* Info rows */}
+          <div className="w-full mt-6 space-y-3">
+            {infoRows.map(({ icon, value }, i) => (
+              <div key={i} className="flex items-center gap-3 bg-gray-50 rounded-xl px-4 py-3">
+                <span className="text-lg shrink-0">{icon}</span>
+                <p className="text-sm text-gray-600 truncate">{value || "—"}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

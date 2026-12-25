@@ -3,100 +3,123 @@ import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { CiMenuBurger } from "react-icons/ci";
-import { BiSolidLeftArrowAlt } from "react-icons/bi";
+import { IoCloseSharp } from "react-icons/io5";
 import toast from "react-hot-toast";
 import API_BASE from "../config";
 
+const navItems = [
+  { label: "My Blogs", icon: "📝", value: "My Blogs" },
+  { label: "Create Blog", icon: "✏️", value: "Create Blog" },
+  { label: "My Profile", icon: "👤", value: "My Profile" },
+];
+
 function Sidebar({ setComponent }) {
   const { profile, setIsAuthenticated } = useAuth();
-  // console.log(profile?.user);
-  const navigateTo = useNavigate();
-
+  const navigate = useNavigate();
   const [show, setShow] = useState(false);
+  const [active, setActive] = useState("My Blogs");
 
-  const handleComponents = (value) => {
+  const handleSelect = (value) => {
+    setActive(value);
     setComponent(value);
-  };
-  const gotoHome = () => {
-    navigateTo("/");
+    setShow(false);
   };
 
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.get(
-        `${API_BASE}/api/users/logout`,
-        { withCredentials: true }
-      );
+      const { data } = await axios.get(`${API_BASE}/api/users/logout`, {
+        withCredentials: true,
+      });
       toast.success(data.message);
-       localStorage.removeItem("jwt"); // deleting token in localStorage so that if user logged out it will goes to login page
+      localStorage.removeItem("jwt");
       setIsAuthenticated(false);
-      navigateTo("/login");
-    } catch (error) {
-      console.log(error);
-      toast.error(error.data.message || "Failed to logout");
+      navigate("/login");
+    } catch {
+      toast.error("Failed to logout");
     }
   };
 
+  const SidebarContent = () => (
+    <div className="flex flex-col h-full">
+      {/* Profile */}
+      <div className="p-6 border-b border-gray-100">
+        <div className="flex items-center gap-3">
+          <img
+            src={profile?.user?.photo?.url}
+            alt={profile?.user?.name}
+            className="w-12 h-12 rounded-full object-cover ring-2 ring-indigo-200"
+          />
+          <div className="min-w-0">
+            <p className="font-bold text-gray-800 truncate">{profile?.user?.name}</p>
+            <span className="text-xs text-indigo-500 font-medium capitalize">
+              {profile?.user?.role}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 p-4 space-y-1">
+        {navItems.map(({ label, icon, value }) => (
+          <button
+            key={value}
+            onClick={() => handleSelect(value)}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors duration-200 ${
+              active === value
+                ? "bg-indigo-600 text-white"
+                : "text-gray-600 hover:bg-indigo-50 hover:text-indigo-600"
+            }`}
+          >
+            <span>{icon}</span>
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Bottom actions */}
+      <div className="p-4 space-y-2 border-t border-gray-100">
+        <button
+          onClick={() => navigate("/")}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors duration-200"
+        >
+          <span>🏠</span> Home
+        </button>
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors duration-200"
+        >
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <div
-        className="sm:hidden fixed top-4 left-4 z-50"
+      {/* Mobile toggle */}
+      <button
+        className="md:hidden fixed top-4 left-4 z-50 w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center"
         onClick={() => setShow(!show)}
       >
-        <CiMenuBurger className="text-2xl" />
-      </div>
+        {show ? <IoCloseSharp size={20} /> : <CiMenuBurger size={20} />}
+      </button>
+
+      {/* Mobile overlay */}
+      {show && (
+        <div
+          className="md:hidden fixed inset-0 bg-black/30 z-30"
+          onClick={() => setShow(false)}
+        />
+      )}
+
+      {/* Sidebar */}
       <div
-        className={`w-64 h-full shadow-lg fixed top-0 left-0 bg-gray-50 transition-transform duration-300 transform sm:translate-x-0 ${
-          show ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-40 transition-transform duration-300 ${
+          show ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div
-          className="sm:hidden absolute top-4 right-4 text-xl cursor-pointer"
-          onClick={() => setShow(!show)}
-        >
-          <BiSolidLeftArrowAlt className="text-2xl" />
-        </div>
-        <div className="text-center">
-          <img
-            className="w-24 h-24 rounded-full mx-auto mb-2"
-            src={profile?.user?.photo?.url}
-            alt=""
-          />
-          <p className="text-lg font-semibold">{profile?.user?.name}</p>
-        </div>
-        <ul className="space-y-6 mx-4">
-          <button
-            onClick={() => handleComponents("My Blogs")}
-            className="w-full px-4 py-2 bg-green-500 rounded-lg hover:bg-green-700 transition duration-300"
-          >
-            MY BLOGS
-          </button>
-          <button
-            onClick={() => handleComponents("Create Blog")}
-            className="w-full px-4 py-2 bg-blue-400 rounded-lg hover:bg-blue-700 transition duration-300"
-          >
-            CREATE BLOG
-          </button>
-          <button
-            onClick={() => handleComponents("My Profile")}
-            className="w-full px-4 py-2 bg-pink-500 rounded-lg hover:bg-pink-700 transition duration-300"
-          >
-            MY PROFILE
-          </button>
-          <button
-            onClick={gotoHome}
-            className="w-full px-4 py-2 bg-red-500 rounded-lg hover:bg-red-700 transition duration-300"
-          >
-            HOME
-          </button>
-          <button
-            onClick={handleLogout}
-            className="w-full px-4 py-2 bg-yellow-500 rounded-lg hover:bg-yellow-700 transition duration-300"
-          >
-            LOGOUT
-          </button>
-        </ul>
+        <SidebarContent />
       </div>
     </>
   );
