@@ -1,31 +1,32 @@
+import "dotenv/config";
+import dns from "node:dns";
 import express from "express";
-import dotenv from "dotenv";
 import mongoose from "mongoose";
 import fileUpload from "express-fileupload";
 import { v2 as cloudinary } from "cloudinary";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import userRoute from "./routes/user.route.js";
 import blogRoute from "./routes/blog.route.js";
 
-import cors from "cors";
+// Helps avoid the MongoDB "querySrv ENOTFOUND" error
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 const app = express();
-dotenv.config();
+const port = process.env.PORT || 4001;
+const MONGO_URI = process.env.MONGO_URI || process.env.MONOG_URI;
 
-const port = process.env.PORT;
-const MONOGO_URL = process.env.MONOG_URI;
-
-//middleware
+// Middleware
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL, "http://localhost:5173"],
+    origin: [process.env.FRONTEND_URL, "http://localhost:5173"].filter(Boolean),
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
-
 app.use(
   fileUpload({
     useTempFiles: true,
@@ -40,9 +41,18 @@ cloudinary.config({
   api_secret: process.env.CLOUD_SECRET_KEY,
 });
 
-// DB + Server
+// Routes
+app.use("/api/users", userRoute);
+app.use("/api/blogs", blogRoute);
+
+// Health check
+app.get("/", (req, res) => {
+  res.send("Blog API is running");
+});
+
+// Database and server
 mongoose
-  .connect(MONOGO_URL)
+  .connect(MONGO_URI)
   .then(() => {
     console.log("Connected to MongoDB");
     app.listen(port, () => console.log(`Server is running on port ${port}`));
@@ -51,7 +61,3 @@ mongoose
     console.log("MongoDB connection failed:", error.message);
     process.exit(1);
   });
-
-// defining routes
-app.use("/api/users", userRoute);
-app.use("/api/blogs", blogRoute);
