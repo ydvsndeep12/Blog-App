@@ -138,6 +138,65 @@ export const getMyProfile = async (req, res) => {
   });
 };
 
+export const updateProfile = async (req, res) => {
+  try {
+    const { name, phone, education } = req.body;
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (phone) updateData.phone = phone;
+    if (education) updateData.education = education;
+
+    if (req.files && req.files.photo) {
+      const { photo } = req.files;
+      const allowedFormats = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedFormats.includes(photo.mimetype)) {
+        return res.status(400).json({ message: "Invalid photo format" });
+      }
+      // Delete old photo from cloudinary
+      if (req.user.photo?.public_id) {
+        await cloudinary.uploader.destroy(req.user.photo.public_id);
+      }
+      const uploaded = await cloudinary.uploader.upload(photo.tempFilePath);
+      updateData.photo = { public_id: uploaded.public_id, url: uploaded.url };
+    }
+
+    const updated = await User.findByIdAndUpdate(req.user._id, updateData, {
+      new: true,
+      runValidators: true,
+    });
+    res.status(200).json({
+      message: "Profile updated successfully",
+      user: {
+        _id: updated._id,
+        name: updated.name,
+        email: updated.email,
+        phone: updated.phone,
+        education: updated.education,
+        role: updated.role,
+        photo: updated.photo,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ error: "Internal Server error" });
+  }
+};
+
+export const deleteProfile = async (req, res) => {
+  try {
+    const user = req.user;
+    if (user.photo?.public_id) {
+      await cloudinary.uploader.destroy(user.photo.public_id);
+    }
+    await User.findByIdAndDelete(user._id);
+    res.clearCookie("jwt");
+    res.status(200).json({ message: "Profile deleted successfully" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ error: "Internal Server error" });
+  }
+};
+
 export const getAdmins = async (req, res) => {
   const admins = await User.find({ role: "admin" });
   res.status(200).json({ admins });
