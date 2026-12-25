@@ -17,13 +17,6 @@ function About() {
       <div className="container mx-auto px-4 py-12 max-w-4xl space-y-8">
         {/* Profile Card */}
         <div className="bg-white rounded-2xl shadow-md p-8 flex flex-col sm:flex-row items-center gap-6">
-          {profile?.user?.photo?.url && (
-            <img
-              src={profile.user.photo.url}
-              alt={profile.user.name}
-              className="w-24 h-24 rounded-full object-cover ring-4 ring-indigo-100 shrink-0"
-            />
-          )}
           <div>
             <h2 className="text-2xl font-bold text-gray-800">
               {"Sandeep Yadav"}
