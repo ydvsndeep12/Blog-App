@@ -54,73 +54,69 @@ function CreateBlog() {
     }
   };
   return (
-    <div>
-      <div className="min-h-screen  py-10">
-        <div className="max-w-4xl mx-auto p-6 border  rounded-lg shadow-lg">
-          <h3 className="text-2xl font-semibold mb-8">Create Blog</h3>
-          <form onSubmit={handleCreateBlog} className="space-y-6">
-            <div className="space-y-2">
-              <label className="block text-lg">Category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-400 rounded-md outline-none"
-              >
-                <option value="">Select Category</option>
-                <option value="Devotion">Devotion</option>
-                <option value="Sports">Sports</option>
-                <option value="Coding">Coding</option>
-                <option value="Entertainment">Entertainment</option>
-                <option value="Business">Business</option>
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-lg">Title</label>
-              <input
-                type="text"
-                placeholder="Enter your blog title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-400   rounded-md outline-none"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-lg">Blog Image</label>
-              <div className="flex items-center justify-center">
-                <img
-                  src={blogImagePreview ? `${blogImagePreview}` : "/imgPL.webp"}
-                  alt="Image"
-                  className="w-full max-w-sm h-auto rounded-md object-cover"
-                />
-              </div>
-              <input
-                type="file"
-                onChange={changePhotoHandler}
-                className="w-full px-3 py-2 border border-gray-400   rounded-md outline-none"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-lg">About</label>
-              <textarea
-                rows="5"
-                placeholder="Write something about your blog"
-                value={about}
-                onChange={(e) => setAbout(e.target.value)}
-                className="w-full px-3 py-2  border border-gray-400  rounded-md outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors duration-200"
+    <div className="min-h-screen bg-gray-50 pt-16 md:pt-0 py-8 px-4">
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">Create Blog</h3>
+        <form onSubmit={handleCreateBlog} className="space-y-5">
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-gray-700">Category</label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-300 text-sm"
             >
-              Post Blog
-            </button>
-          </form>
-        </div>
+              <option value="">Select Category</option>
+              <option value="Devotion">Devotion</option>
+              <option value="Sports">Sports</option>
+              <option value="Coding">Coding</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Business">Business</option>
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-gray-700">Title</label>
+            <input
+              type="text"
+              placeholder="Enter your blog title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-300 text-sm"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-gray-700">Blog Image</label>
+            <img
+              src={blogImagePreview || "/imgPL.webp"}
+              alt="Preview"
+              className="w-full h-48 object-cover rounded-xl mb-2"
+            />
+            <input
+              type="file"
+              onChange={changePhotoHandler}
+              className="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-600 file:font-medium hover:file:bg-indigo-100"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-sm font-medium text-gray-700">About</label>
+            <textarea
+              rows="5"
+              placeholder="Write something about your blog"
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-300 text-sm resize-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors duration-200"
+          >
+            Post Blog
+          </button>
+        </form>
       </div>
     </div>
   );

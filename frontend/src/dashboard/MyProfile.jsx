@@ -12,7 +12,7 @@ function MyProfile() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6 pt-16 md:pt-6">
       <div className="bg-white rounded-3xl shadow-lg overflow-hidden w-full max-w-sm">
         {/* Cover */}
         <div className="h-28 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500" />

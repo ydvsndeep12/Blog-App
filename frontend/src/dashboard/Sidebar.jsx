@@ -45,11 +45,17 @@ function Sidebar({ setComponent }) {
       {/* Profile */}
       <div className="p-6 border-b border-gray-100">
         <div className="flex items-center gap-3">
-          <img
-            src={profile?.user?.photo?.url}
-            alt={profile?.user?.name}
-            className="w-12 h-12 rounded-full object-cover ring-2 ring-indigo-200"
-          />
+          {profile?.user?.photo?.url ? (
+            <img
+              src={profile.user.photo.url}
+              alt={profile?.user?.name}
+              className="w-12 h-12 rounded-full object-cover ring-2 ring-indigo-200"
+            />
+          ) : (
+            <div className="w-12 h-12 rounded-full ring-2 ring-indigo-200 bg-indigo-200 flex items-center justify-center text-lg font-bold text-indigo-600">
+              {profile?.user?.name?.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="min-w-0">
             <p className="font-bold text-gray-800 truncate">{profile?.user?.name}</p>
             <span className="text-xs text-indigo-500 font-medium capitalize">
